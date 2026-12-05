@@ -1,0 +1,23 @@
+
+---
+- name: Collect basic system information
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  tasks:
+    - name: Display hostname
+      ansible.builtin.debug:
+        msg: "Hostname is {{ ansible_facts['hostname'] }}"
+
+    - name: Display operating system
+      ansible.builtin.debug:
+        msg: "OS is {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+
+    - name: Check root filesystem usage
+      ansible.builtin.command: df -h /
+      register: disk_usage
+
+    - name: Show disk usage
+      ansible.builtin.debug:
+        var: disk_usage.stdout

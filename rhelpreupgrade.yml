@@ -1,0 +1,26 @@
+
+---
+- name: RHEL Pre-Upgrade Validation
+  hosts: all
+  become: yes
+  gather_facts: true
+
+  tasks:
+
+    - name: Collect system information
+      ansible.builtin.script: scripts/system_info.sh
+      register: system_info
+      changed_when: false
+
+    - name: Display system information
+      ansible.builtin.debug:
+        var: system_info.stdout_lines
+
+    - name: Perform network validation
+      ansible.builtin.script: scripts/network_validation.sh
+      register: network_info
+      changed_when: false
+
+    - name: Display network validation
+      ansible.builtin.debug:
+        var: network_info.stdout_lines

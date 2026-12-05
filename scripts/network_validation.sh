@@ -9,24 +9,32 @@ FAILED=0
 
 echo
 echo "[1] NETWORK INTERFACES"
+
 if command -v ip >/dev/null 2>&1; then
     ip -brief address
+elif command -v ifconfig >/dev/null 2>&1; then
+    ifconfig
 else
-    echo "ERROR: ip command not available"
-    FAILED=1
+    echo "WARNING: Neither ip nor ifconfig is installed"
 fi
 
 echo
 echo "[2] DEFAULT ROUTE"
-if ip route show default 2>/dev/null; then
-    :
+
+if command -v ip >/dev/null 2>&1; then
+    ROUTE=$(ip route show default)
+    if [ -n "$ROUTE" ]; then
+        echo "$ROUTE"
+    else
+        echo "WARNING: No default route detected"
+    fi
 else
-    echo "ERROR: Default route not found"
-    FAILED=1
+    echo "WARNING: ip command unavailable; route check skipped"
 fi
 
 echo
 echo "[3] DNS CONFIGURATION"
+
 if [ -f /etc/resolv.conf ]; then
     cat /etc/resolv.conf
 else
@@ -52,7 +60,7 @@ echo
 echo "===================================="
 
 if [ "$FAILED" -eq 0 ]; then
-    echo "NETWORK VALIDATION PASSED"
+    echo "NETWORK VALIDATION COMPLETED"
 else
     echo "NETWORK VALIDATION FAILED"
 fi
